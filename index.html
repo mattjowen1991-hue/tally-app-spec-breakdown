@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tally — Technical Specification</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0a0e27;
+  --navy-light:#0d1230;
+  --navy-card:#111827;
+  --cyan:#00d4ff;
+  --green:#10b981;
+  --border:rgba(255,255,255,0.08);
+  --text:#e2e8f0;
+  --muted:rgba(255,255,255,0.5);
+  --faint:rgba(255,255,255,0.15);
+}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--navy);color:var(--text);line-height:1.7;font-size:15px}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:200;background:rgba(10,14,39,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 20px}
+.nav-inner{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:56px}
+.nav-logo{font-size:22px;font-weight:800;background:linear-gradient(135deg,var(--cyan),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-decoration:none}
+.nav-links{display:flex;gap:20px;list-style:none}
+.nav-links a{font-size:13px;color:var(--muted);text-decoration:none;transition:color 0.15s}
+.nav-links a:hover{color:var(--text)}
+.nav-mobile-toggle{display:none;background:none;border:none;color:var(--text);font-size:20px;cursor:pointer}
+
+/* HERO */
+.hero{background:linear-gradient(180deg,var(--navy-light) 0%,var(--navy) 100%);border-bottom:1px solid var(--border);padding:60px 20px 50px}
+.hero-inner{max-width:900px;margin:0 auto;text-align:center}
+.hero-badge{display:inline-block;background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.2);color:var(--cyan);font-size:11px;font-weight:600;padding:4px 12px;border-radius:20px;letter-spacing:0.5px;margin-bottom:20px;text-transform:uppercase}
+.hero h1{font-size:42px;font-weight:800;letter-spacing:-1px;margin-bottom:12px;background:linear-gradient(135deg,#fff 0%,var(--cyan) 60%,var(--green) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.2}
+.hero-sub{font-size:16px;color:var(--muted);max-width:560px;margin:0 auto 32px}
+.hero-pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pill{background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--muted)}
+
+/* LAYOUT */
+.page{max-width:900px;margin:0 auto;padding:40px 20px 80px}
+
+/* SECTIONS */
+section{margin-bottom:56px;scroll-margin-top:80px}
+h2{font-size:24px;font-weight:700;margin-bottom:6px;color:#fff}
+.section-sub{font-size:14px;color:var(--muted);margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+h3{font-size:17px;font-weight:600;color:var(--cyan);margin:24px 0 10px}
+h4{font-size:14px;font-weight:600;color:var(--text);margin:16px 0 6px}
+p{color:rgba(255,255,255,0.7);margin-bottom:12px;line-height:1.8}
+p:last-child{margin-bottom:0}
+
+/* CARDS */
+.card{background:var(--navy-light);border:1px solid var(--border);border-radius:14px;padding:20px 24px;margin-bottom:12px}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:12px}
+.card-sm{background:var(--navy-light);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.card-label{font-size:11px;font-weight:600;color:var(--cyan);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px}
+.card-value{font-size:14px;color:var(--text);line-height:1.5}
+
+/* STACK DIAGRAM */
+.stack{display:flex;flex-direction:column;gap:2px;margin:20px 0}
+.stack-layer{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:10px;border:1px solid var(--border)}
+.stack-icon{font-size:18px;width:32px;text-align:center;flex-shrink:0}
+.stack-name{font-size:14px;font-weight:600;color:#fff;min-width:160px}
+.stack-desc{font-size:13px;color:var(--muted);flex:1}
+.stack-version{font-size:11px;color:var(--faint);margin-left:auto;white-space:nowrap}
+
+/* PANEL CARDS */
+.panel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:16px 0}
+.panel-card{background:var(--navy-light);border:1px solid var(--border);border-radius:14px;padding:18px 20px}
+.panel-num{font-size:11px;font-weight:700;color:var(--cyan);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px}
+.panel-title{font-size:15px;font-weight:600;color:#fff;margin-bottom:8px}
+.panel-desc{font-size:13px;color:var(--muted);line-height:1.6}
+
+/* CODE BLOCKS */
+.code{background:#060810;border:1px solid rgba(0,212,255,0.15);border-radius:10px;padding:16px 18px;font-family:'SF Mono',Monaco,monospace;font-size:12px;color:#a5f3fc;overflow-x:auto;margin:12px 0;line-height:1.7}
+.code .comment{color:rgba(255,255,255,0.25)}
+.code .key{color:#a5f3fc}
+.code .val{color:#86efac}
+.code .str{color:#fde68a}
+
+/* FLOW */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:16px 0}
+.flow-step{background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.2);color:var(--cyan);font-size:12px;font-weight:600;padding:6px 12px;border-radius:20px}
+.flow-arrow{color:var(--faint);font-size:14px}
+
+/* TABLE */
+.spec-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}
+.spec-table th{text-align:left;padding:10px 14px;background:rgba(0,212,255,0.06);color:var(--cyan);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border)}
+.spec-table td{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.04);color:rgba(255,255,255,0.7);vertical-align:top}
+.spec-table tr:last-child td{border-bottom:none}
+.spec-table td:first-child{color:#fff;font-weight:500;white-space:nowrap}
+
+/* BADGE */
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:0.3px}
+.badge-cyan{background:rgba(0,212,255,0.15);color:var(--cyan);border:1px solid rgba(0,212,255,0.3)}
+.badge-green{background:rgba(16,185,129,0.15);color:#10b981;border:1px solid rgba(16,185,129,0.3)}
+.badge-amber{background:rgba(245,158,11,0.15);color:#f59e0b;border:1px solid rgba(245,158,11,0.3)}
+.badge-purple{background:rgba(139,92,246,0.15);color:#8b5cf6;border:1px solid rgba(139,92,246,0.3)}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:32px 0}
+
+/* TOC */
+.toc{background:var(--navy-light);border:1px solid rgba(0,212,255,0.15);border-radius:14px;padding:20px 24px;margin-bottom:40px}
+.toc-title{font-size:12px;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px}
+.toc-list{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px}
+.toc-list a{font-size:13px;color:var(--muted);text-decoration:none;display:flex;align-items:center;gap:8px;padding:4px 0;transition:color 0.15s}
+.toc-list a:hover{color:var(--cyan)}
+.toc-num{font-size:11px;color:var(--faint);min-width:20px}
+
+/* FOOTER */
+footer{background:var(--navy-light);border-top:1px solid var(--border);padding:24px 20px;text-align:center}
+footer p{font-size:12px;color:var(--faint)}
+.footer-logo{font-size:18px;font-weight:800;background:linear-gradient(135deg,var(--cyan),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px}
+
+/* RESPONSIVE */
+@media(max-width:640px){
+  .hero h1{font-size:28px}
+  .nav-links{display:none}
+  .nav-links.open{display:flex;flex-direction:column;position:absolute;top:56px;left:0;right:0;background:rgba(10,14,39,0.98);padding:16px 20px;gap:16px;border-bottom:1px solid var(--border)}
+  .nav-mobile-toggle{display:block}
+  .stack-name{min-width:120px}
+  .toc-list{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">Tally</a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#architecture">Architecture</a></li>
+      <li><a href="#panels">Panels</a></li>
+      <li><a href="#data">Data</a></li>
+      <li><a href="#auth">Auth</a></li>
+      <li><a href="#native">Native</a></li>
+      <li><a href="#roadmap">Roadmap</a></li>
+    </ul>
+    <button class="nav-mobile-toggle" onclick="document.getElementById('nav-links').classList.toggle('open')">☰</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Technical Specification v2.0</div>
+    <h1>Tally</h1>
+    <p class="hero-sub">Finance tracking made easy — a full-stack cross-platform mobile application for personal bill, debt and savings management.</p>
+    <div class="hero-pills">
+      <span class="pill">React 18</span>
+      <span class="pill">Capacitor 5</span>
+      <span class="pill">Supabase</span>
+      <span class="pill">iOS &amp; Android</span>
+      <span class="pill">TypeScript-compatible JS</span>
+      <span class="pill">Open Banking ready</span>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+  <div class="toc">
+    <div class="toc-title">Contents</div>
+    <ul class="toc-list">
+      <li><a href="#overview"><span class="toc-num">01</span>Product overview</a></li>
+      <li><a href="#architecture"><span class="toc-num">02</span>Architecture</a></li>
+      <li><a href="#stack"><span class="toc-num">03</span>Technology stack</a></li>
+      <li><a href="#panels"><span class="toc-num">04</span>Application panels</a></li>
+      <li><a href="#data"><span class="toc-num">05</span>Data model</a></li>
+      <li><a href="#auth"><span class="toc-num">06</span>Authentication &amp; sync</a></li>
+      <li><a href="#native"><span class="toc-num">07</span>Native features</a></li>
+      <li><a href="#onboarding"><span class="toc-num">08</span>Onboarding flow</a></li>
+      <li><a href="#theming"><span class="toc-num">09</span>Theming &amp; UI system</a></li>
+      <li><a href="#build"><span class="toc-num">10</span>Build &amp; deployment</a></li>
+      <li><a href="#roadmap"><span class="toc-num">11</span>Roadmap</a></li>
+    </ul>
+  </div>
+
+  <!-- 01 OVERVIEW -->
+  <section id="overview">
+    <h2>01 — Product overview</h2>
+    <p class="section-sub">What Tally is and what problem it solves</p>
+
+    <p>Tally is a personal finance tracking application for iOS and Android. It gives users a single place to manage their recurring bills, track and pay down debts, build savings goals, and understand their monthly financial position at a glance.</p>
+    <p>The core philosophy is simplicity over complexity. Where most finance apps overwhelm users with spreadsheet-like interfaces or require bank connections to function, Tally is designed to work immediately with manual data entry while being architected to support automated bank data import via Open Banking (TrueLayer) in a future premium tier.</p>
+
+    <h3>Core features</h3>
+    <div class="card-grid">
+      <div class="card-sm"><div class="card-label">Bills tracking</div><div class="card-value">Add recurring and one-off bills, mark them paid, missed or paused, track payment history, and see upcoming bills by due date.</div></div>
+      <div class="card-sm"><div class="card-label">Debt management</div><div class="card-value">Track debts with payoff calculators, what-if scenarios, BNPL instalments, payment history timelines, and archive completed debts.</div></div>
+      <div class="card-sm"><div class="card-label">Savings goals</div><div class="card-value">Set savings targets with deadlines, deposit and withdraw, track progress with visual indicators, and archive completed goals.</div></div>
+      <div class="card-sm"><div class="card-label">Financial overview</div><div class="card-value">Income vs expenses, balance remaining, variance vs budget, debt and savings summary, expense breakdown by category, and monthly insights.</div></div>
+      <div class="card-sm"><div class="card-label">Take-home calculator</div><div class="card-value">UK-specific gross-to-net salary calculator covering Income Tax (PAYE), National Insurance (Class 1), Student Finance (Plans 1–5, Postgrad), and Pension contributions (pre/post-tax).</div></div>
+      <div class="card-sm"><div class="card-label">Cloud sync</div><div class="card-value">Full data sync via Supabase with Google Sign-In and email/password authentication. Conflict resolution when cloud and local data diverge.</div></div>
+    </div>
+
+    <h3>Target audience</h3>
+    <p>UK-based adults managing household finances. The take-home calculator and default currency (GBP) reflect this, though 12 currencies are supported globally. The app is designed for users who want visibility over their outgoings without the complexity of open banking integrations — though this is planned as a premium feature.</p>
+
+    <h3>App identity</h3>
+    <div class="card">
+      <table class="spec-table">
+        <tr><td>App name</td><td>Tally</td></tr>
+        <tr><td>Bundle ID</td><td>com.tally.billtracker</td></tr>
+        <tr><td>Version</td><td>1.0.2 (build 3)</td></tr>
+        <tr><td>Author</td><td>Matt Owen</td></tr>
+        <tr><td>Tagline</td><td>Finance tracking made easy</td></tr>
+        <tr><td>Primary colour</td><td>#00d4ff (cyan) → #10b981 (green) gradient</td></tr>
+        <tr><td>Background</td><td>#0a0e27 (dark navy, dark mode) / #f1f5f9 (light mode)</td></tr>
+        <tr><td>Icon</td><td>Tally mark (four vertical strokes + diagonal) on navy, cyan-to-green gradient strokes</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- 02 ARCHITECTURE -->
+  <section id="architecture">
+    <h2>02 — Architecture</h2>
+    <p class="section-sub">High-level system design and data flow</p>
+
+    <p>Tally is a single-page React application compiled by Vite and wrapped in a Capacitor native shell. This means the UI is written entirely in web technologies (React + JavaScript + CSS) but is distributed as a native iOS and Android app. Capacitor bridges the web layer to native device APIs.</p>
+
+    <h3>System layers</h3>
+    <div class="stack">
+      <div class="stack-layer" style="background:rgba(0,212,255,0.05);border-color:rgba(0,212,255,0.2)">
+        <span class="stack-icon">📱</span>
+        <span class="stack-name">Native shell</span>
+        <span class="stack-desc">iOS (Swift/Xcode) and Android (Kotlin/Android Studio) — provided by Capacitor. Handles app lifecycle, permissions, and device APIs.</span>
+        <span class="stack-version">Capacitor 5</span>
+      </div>
+      <div class="stack-layer" style="background:rgba(16,185,129,0.05);border-color:rgba(16,185,129,0.2)">
+        <span class="stack-icon">⚛️</span>
+        <span class="stack-name">React UI layer</span>
+        <span class="stack-desc">All UI components, state management, business logic, and routing. Single-page app rendered in a full-screen WebView.</span>
+        <span class="stack-version">React 18.2</span>
+      </div>
+      <div class="stack-layer" style="background:rgba(139,92,246,0.05);border-color:rgba(139,92,246,0.2)">
+        <span class="stack-icon">💾</span>
+        <span class="stack-name">Local storage</span>
+        <span class="stack-desc">Capacitor Preferences API for persisting app state between sessions. Acts as the primary data store for offline/unauthenticated use.</span>
+        <span class="stack-version">@capacitor/preferences</span>
+      </div>
+      <div class="stack-layer" style="background:rgba(245,158,11,0.05);border-color:rgba(245,158,11,0.2)">
+        <span class="stack-icon">☁️</span>
+        <span class="stack-name">Supabase backend</span>
+        <span class="stack-desc">PostgreSQL database + Auth + realtime. Handles user authentication, cloud data sync, and cross-device state persistence.</span>
+        <span class="stack-version">@supabase/supabase-js 2.98</span>
+      </div>
+    </div>
+
+    <h3>Data flow</h3>
+    <p>All state is managed in React (App.jsx). On every meaningful state change, two saves happen simultaneously:</p>
+    <div class="flow">
+      <span class="flow-step">User action</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">React state update</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">Local save (immediate)</span>
+      <span class="flow-arrow">+</span>
+      <span class="flow-step">Cloud sync (3s debounce)</span>
+    </div>
+    <p>Local save uses Capacitor Preferences (key-value storage backed by SharedPreferences on Android, NSUserDefaults on iOS). Cloud sync uses Supabase upsert to the <code>user_data</code> table — a single JSON blob per user. The 3-second debounce prevents excessive API calls during rapid interactions.</p>
+
+    <h3>Offline behaviour</h3>
+    <p>The app is fully functional without an internet connection. All reads and writes operate against local storage. Cloud sync runs opportunistically when connectivity is available. If a user signs in and cloud data is newer than local data, they are prompted to choose which to keep.</p>
+  </section>
+
+  <!-- 03 STACK -->
+  <section id="stack">
+    <h2>03 — Technology stack</h2>
+    <p class="section-sub">Every library, framework and service used</p>
+
+    <h3>Frontend</h3>
+    <table class="spec-table">
+      <thead><tr><th>Package</th><th>Version</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>react</td><td>18.2.0</td><td>UI framework — component model, state, effects</td></tr>
+        <tr><td>react-dom</td><td>18.2.0</td><td>DOM rendering layer for React</td></tr>
+        <tr><td>vite</td><td>5.4.0</td><td>Build tool — dev server, bundler, HMR</td></tr>
+        <tr><td>@vitejs/plugin-react</td><td>4.2.1</td><td>Vite plugin for React JSX transform</td></tr>
+        <tr><td>chart.js</td><td>4.4.0</td><td>Charts used in debt payoff visualisations</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Capacitor (cross-platform mobile)</h3>
+    <table class="spec-table">
+      <thead><tr><th>Package</th><th>Version</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>@capacitor/core</td><td>5.0.0</td><td>Core bridge between web and native layers</td></tr>
+        <tr><td>@capacitor/android</td><td>5.0.0</td><td>Android native project and runtime</td></tr>
+        <tr><td>@capacitor/ios</td><td>5.0.0</td><td>iOS native project and runtime</td></tr>
+        <tr><td>@capacitor/haptics</td><td>5.0.8</td><td>Haptic feedback (light, medium, heavy, success, error)</td></tr>
+        <tr><td>@capacitor/local-notifications</td><td>5.0.8</td><td>Scheduled push notifications for bill reminders</td></tr>
+        <tr><td>@capacitor/preferences</td><td>5.0.8</td><td>Local key-value storage (replaces localStorage for native)</td></tr>
+        <tr><td>@capacitor/splash-screen</td><td>5.0.0</td><td>Splash screen on app launch</td></tr>
+        <tr><td>@capacitor/status-bar</td><td>5.0.0</td><td>Control status bar colour and style per theme</td></tr>
+        <tr><td>@codetrix-studio/capacitor-google-auth</td><td>3.3.0</td><td>Google Sign-In OAuth flow for native platforms</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Backend services</h3>
+    <table class="spec-table">
+      <thead><tr><th>Service</th><th>Purpose</th><th>Plan</th></tr></thead>
+      <tbody>
+        <tr><td>Supabase</td><td>PostgreSQL database, user authentication, cloud sync</td><td>Free tier</td></tr>
+        <tr><td>Google OAuth</td><td>Social sign-in (Google Identity Services)</td><td>Free</td></tr>
+        <tr><td>GitHub</td><td>Source control — repo: mattjowen1991-hue/tally-app</td><td>Free</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Build toolchain</h3>
+    <table class="spec-table">
+      <thead><tr><th>Tool</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>Xcode 15+</td><td>iOS build, archive, TestFlight distribution</td></tr>
+        <tr><td>Android Studio / Gradle 8.5</td><td>Android build, AAB generation, Play Store submission</td></tr>
+        <tr><td>Android Gradle Plugin</td><td>8.2.2 — build configuration for Android</td></tr>
+        <tr><td>Target SDK</td><td>35 (Android 15) — minimum SDK 22 (Android 5.1)</td></tr>
+        <tr><td>CocoaPods</td><td>iOS dependency management for Capacitor plugins</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 04 PANELS -->
+  <section id="panels">
+    <h2>04 — Application panels</h2>
+    <p class="section-sub">The five core UI panels and what each one does</p>
+
+    <p>Tally uses a horizontal swipe-based navigation with five panels. Navigation is driven by a custom <code>useSwipe</code> hook that handles touch events, gesture velocity, and programmatic navigation. A pill indicator and panel label nav bar sits above the content area.</p>
+
+    <div class="panel-grid">
+      <div class="panel-card">
+        <div class="panel-num">Panel 01</div>
+        <div class="panel-title">Overview</div>
+        <div class="panel-desc">Four stat cards (Income, Expenses, Balance, Variance), followed by an Insights section with upcoming bills, month-on-month comparison, biggest category change, debt summary, savings summary, net worth, and a full expense breakdown by category with expandable drill-down.</div>
+      </div>
+      <div class="panel-card">
+        <div class="panel-num">Panel 02</div>
+        <div class="panel-title">Actions</div>
+        <div class="panel-desc">Monthly income input with a take-home pay calculator toggle. Quick action buttons to add bills, debts, and savings goals. Manage categories. The take-home calculator modal covers Income Tax (PAYE), National Insurance, Student Finance (Plans 1–5 and Postgrad), and Pension (pre/post-tax).</div>
+      </div>
+      <div class="panel-card">
+        <div class="panel-num">Panel 03</div>
+        <div class="panel-title">Bills</div>
+        <div class="panel-desc">Full bill list with search, category filter pills, and status filters (All, Paid, Unpaid, Missed, Paused, Recurring). Each bill card shows category icon, name, amount, due date, frequency and status. Supports inline editing, swipe-to-delete, long-press bulk selection, and bulk actions (paid, missed, paused, delete).</div>
+      </div>
+      <div class="panel-card">
+        <div class="panel-num">Panel 04</div>
+        <div class="panel-title">Debt</div>
+        <div class="panel-desc">Debt tracker with total debt and active debt count summary. Each debt card shows balance, interest rate, minimum payment, payoff timeline, payment history, and a what-if calculator for extra payments. Supports BNPL/instalment debts, make-payment flow, full payment history timeline, and archive on payoff.</div>
+      </div>
+      <div class="panel-card">
+        <div class="panel-num">Panel 05</div>
+        <div class="panel-title">Savings</div>
+        <div class="panel-desc">Savings goal tracker with total saved and active goals summary. Each goal card shows target, current amount, progress bar, estimated completion date, and transaction history. Supports deposit and withdraw flows, full transaction history timeline, and auto-archive on completion.</div>
+      </div>
+    </div>
+
+    <h3>Navigation implementation</h3>
+    <div class="code">
+<span class="comment">// useSwipe.js — custom touch gesture hook</span>
+<span class="key">const</span> { activePanel, swipeRef, handleTouchStart, goToPanel } = <span class="key">useSwipe</span>(PANEL_NAMES.length);
+
+<span class="comment">// Programmatic navigation (e.g. from onboarding)</span>
+goToPanel(<span class="val">2</span>); <span class="comment">// Navigate to Bills panel</span>
+
+<span class="comment">// Panel names</span>
+<span class="key">const</span> PANEL_NAMES = [<span class="str">'Overview'</span>, <span class="str">'Actions'</span>, <span class="str">'Bills'</span>, <span class="str">'Debt'</span>, <span class="str">'Savings'</span>];
+    </div>
+  </section>
+
+  <!-- 05 DATA MODEL -->
+  <section id="data">
+    <h2>05 — Data model</h2>
+    <p class="section-sub">How Tally structures and persists user data</p>
+
+    <p>All user data is stored as a single JSON blob. Locally this is stored under the key <code>bills-data</code> via the Capacitor Preferences API. In the cloud, it is stored in the <code>data</code> JSONB column of the <code>user_data</code> Supabase table, one row per user.</p>
+
+    <h3>Root data shape</h3>
+    <div class="code">
+{
+  <span class="key">"bills"</span>:          [<span class="comment">/* Bill[] */</span>],
+  <span class="key">"debts"</span>:          [<span class="comment">/* Debt[] */</span>],
+  <span class="key">"savings"</span>:        [<span class="comment">/* SavingsGoal[] */</span>],
+  <span class="key">"income"</span>:         <span class="val">2500</span>,
+  <span class="key">"customCategories"</span>: [<span class="comment">/* string[] */</span>],
+  <span class="key">"monthlySnapshots"</span>: [<span class="comment">/* MonthlySnapshot[] */</span>],
+  <span class="key">"salaryCalc"</span>:     { <span class="comment">/* TakeHomeCalcSettings */</span> },
+  <span class="key">"lastMonth"</span>:      <span class="str">"2026-4"</span>
+}
+    </div>
+
+    <h3>Bill object</h3>
+    <div class="code">
+{
+  <span class="key">"id"</span>:          <span class="str">"uuid-string"</span>,
+  <span class="key">"name"</span>:        <span class="str">"Netflix"</span>,
+  <span class="key">"category"</span>:    <span class="str">"ENTERTAINMENT"</span>,
+  <span class="key">"projected"</span>:   <span class="val">17.99</span>,        <span class="comment">// Expected amount</span>
+  <span class="key">"actual"</span>:      <span class="val">17.99</span>,        <span class="comment">// Actual amount paid</span>
+  <span class="key">"paymentDate"</span>: <span class="str">"14th"</span>,       <span class="comment">// Day of month</span>
+  <span class="key">"frequency"</span>:   <span class="str">"monthly"</span>,    <span class="comment">// monthly | weekly | annual | quarterly</span>
+  <span class="key">"paid"</span>:        <span class="val">false</span>,
+  <span class="key">"missed"</span>:      <span class="val">false</span>,
+  <span class="key">"paused"</span>:      <span class="val">false</span>,
+  <span class="key">"notes"</span>:       <span class="str">""</span>
+}
+    </div>
+
+    <h3>Debt object</h3>
+    <div class="code">
+{
+  <span class="key">"id"</span>:             <span class="str">"uuid-string"</span>,
+  <span class="key">"name"</span>:           <span class="str">"Credit Card"</span>,
+  <span class="key">"balance"</span>:        <span class="val">2400</span>,
+  <span class="key">"originalBalance"</span>: <span class="val">3000</span>,
+  <span class="key">"interestRate"</span>:   <span class="val">19.9</span>,
+  <span class="key">"minimumPayment"</span>: <span class="val">50</span>,
+  <span class="key">"type"</span>:           <span class="str">"credit_card"</span>,  <span class="comment">// credit_card | loan | bnpl | other</span>
+  <span class="key">"paymentHistory"</span>: [<span class="comment">/* PaymentRecord[] */</span>],
+  <span class="key">"archived"</span>:       <span class="val">false</span>,
+  <span class="key">"stageHistory"</span>:   [<span class="comment">/* StageRecord[] */</span>]
+}
+    </div>
+
+    <h3>Savings goal object</h3>
+    <div class="code">
+{
+  <span class="key">"id"</span>:             <span class="str">"uuid-string"</span>,
+  <span class="key">"name"</span>:           <span class="str">"Holiday fund"</span>,
+  <span class="key">"targetAmount"</span>:   <span class="val">1500</span>,
+  <span class="key">"currentAmount"</span>:  <span class="val">420</span>,
+  <span class="key">"monthlyContrib"</span>: <span class="val">150</span>,
+  <span class="key">"deadline"</span>:       <span class="str">"2026-08-01"</span>,
+  <span class="key">"transactions"</span>:   [<span class="comment">/* Transaction[] */</span>],
+  <span class="key">"archived"</span>:       <span class="val">false</span>
+}
+    </div>
+
+    <h3>Supabase schema</h3>
+    <table class="spec-table">
+      <thead><tr><th>Table</th><th>Column</th><th>Type</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="4">user_data</td><td>user_id</td><td>uuid (PK, FK)</td><td>References auth.users</td></tr>
+        <tr><td>data</td><td>jsonb</td><td>Full app state blob</td></tr>
+        <tr><td>updated_at</td><td>timestamptz</td><td>Last sync timestamp</td></tr>
+        <tr><td>created_at</td><td>timestamptz</td><td>Account creation</td></tr>
+      </tbody>
+    </table>
+    <p>Row-level security (RLS) is enabled — users can only read and write their own row. Upsert on conflict (user_id) ensures there is always exactly one row per user.</p>
+
+    <h3>Bill categories</h3>
+    <p>Default categories: HOME, TRANSPORTATION, CREDIT CARDS, ENTERTAINMENT, HEALTH, PAYMENTS, FOOD, SHOPPING, EDUCATION, UTILITIES, INSURANCE, SUBSCRIPTIONS. Users can add custom categories which are stored in the <code>customCategories</code> array.</p>
+  </section>
+
+  <!-- 06 AUTH -->
+  <section id="auth">
+    <h2>06 — Authentication &amp; sync</h2>
+    <p class="section-sub">How users sign in and how data moves between devices</p>
+
+    <h3>Authentication methods</h3>
+    <div class="card-grid">
+      <div class="card-sm">
+        <div class="card-label">Google Sign-In</div>
+        <div class="card-value">Native OAuth flow via @codetrix-studio/capacitor-google-auth. Returns an ID token which is passed to Supabase signInWithIdToken. The most common sign-in method.</div>
+      </div>
+      <div class="card-sm">
+        <div class="card-label">Email / password</div>
+        <div class="card-value">Standard Supabase email/password auth. Supports sign-up, sign-in, and password reset via email link.</div>
+      </div>
+    </div>
+
+    <h3>Cloud sync flow</h3>
+    <div class="flow">
+      <span class="flow-step">State change</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">Local save (instant)</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">3s debounce timer</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">Supabase upsert</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">syncStatus: synced</span>
+    </div>
+
+    <p>The auto-save useEffect watches: <code>bills, income, debts, savings, customCategories, salaryCalc, user</code>. Any change to any of these triggers a debounced cloud save. The debounce is cancelled and reset on each change, so rapid updates (e.g. toggling multiple bills) result in a single API call.</p>
+
+    <h3>Conflict resolution</h3>
+    <p>On sign-in, Tally compares the cloud <code>updated_at</code> timestamp against local data. If cloud data is newer, the user is shown a native confirm dialog: "Found cloud data (last synced: [date]). Use cloud data? OK = Use cloud, Cancel = Keep local &amp; overwrite cloud." This gives users full control over which version wins.</p>
+
+    <h3>Sync status indicators</h3>
+    <table class="spec-table">
+      <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-cyan">idle</span></td><td>No sync in progress, no changes pending</td></tr>
+        <tr><td><span class="badge badge-amber">syncing</span></td><td>API call in progress</td></tr>
+        <tr><td><span class="badge badge-green">synced</span></td><td>Successfully written to Supabase</td></tr>
+        <tr><td><span class="badge badge-purple">error</span></td><td>Sync failed — local data preserved</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 07 NATIVE -->
+  <section id="native">
+    <h2>07 — Native features</h2>
+    <p class="section-sub">Device capabilities accessed via Capacitor plugins</p>
+
+    <h3>Haptic feedback</h3>
+    <p>All interactive actions trigger haptic feedback via @capacitor/haptics. The haptic utility (<code>src/utils/haptics.js</code>) wraps the Capacitor API with silent failure on web. Feedback patterns: <code>light</code> (navigation, toggles), <code>medium</code> (confirms, edits), <code>success</code> (bill added, payment made), <code>error</code> (deletion, missed), <code>warning</code> (alerts).</p>
+
+    <h3>Local notifications</h3>
+    <p>Tally schedules three types of local notifications via @capacitor/local-notifications:</p>
+    <table class="spec-table">
+      <thead><tr><th>Type</th><th>ID range</th><th>Trigger</th><th>Content</th></tr></thead>
+      <tbody>
+        <tr><td>Daily bill reminder</td><td>10000</td><td>User-configured time, daily</td><td>Bills due within the next 3 days with total amount</td></tr>
+        <tr><td>Weekly summary</td><td>20000</td><td>Mondays at configured time</td><td>Count of unpaid bills for the week</td></tr>
+        <tr><td>Missed bill alert</td><td>30000</td><td>End of month</td><td>Alert if bills are marked missed</td></tr>
+      </tbody>
+    </table>
+    <p>Notifications are re-scheduled on every app launch and whenever bill data or notification settings change. Permission is requested on first launch and gracefully degraded if denied.</p>
+
+    <h3>Status bar</h3>
+    <p>The status bar colour and icon style adapts dynamically to the current theme using @capacitor/status-bar. Dark mode: navy background (#0a0e27), light icons. Light mode: light grey (#f1f5f9), dark icons. This is set on every theme change and also on cold start.</p>
+
+    <h3>Splash screen</h3>
+    <p>Navy background (#0a0e27) with no spinner, 2000ms display duration. Configured in capacitor.config.json via the SplashScreen plugin.</p>
+
+    <h3>iOS-specific configuration</h3>
+    <div class="code">
+<span class="comment">// capacitor.config.json — iOS section</span>
+<span class="key">"ios"</span>: {
+  <span class="key">"contentInset"</span>: <span class="str">"always"</span>,    <span class="comment">// Respect safe area insets</span>
+  <span class="key">"scrollEnabled"</span>: <span class="val">false</span>,     <span class="comment">// Disable WebView bounce</span>
+  <span class="key">"allowsLinkPreview"</span>: <span class="val">false</span>  <span class="comment">// Disable 3D Touch link preview</span>
+}
+    </div>
+    <p>AppDelegate.swift additionally sets <code>scrollView.bounces = false</code>, <code>alwaysBounceVertical = false</code>, and <code>alwaysBounceHorizontal = false</code> on the WKWebView scroll view to eliminate iOS rubber-band scrolling.</p>
+  </section>
+
+  <!-- 08 ONBOARDING -->
+  <section id="onboarding">
+    <h2>08 — Onboarding flow</h2>
+    <p class="section-sub">First-time user experience</p>
+
+    <p>New users (detected by absence of a saved currency preference) see a 4-screen onboarding flow before entering the app. The flow is rendered by <code>OnboardingFlow.jsx</code> at z-index 3000, covering the entire screen.</p>
+
+    <h3>Screen sequence</h3>
+    <div class="flow">
+      <span class="flow-step">1. Welcome</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">2. What Tally does</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">3. Currency picker</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">4. Monthly income</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">Bills panel + Add Bill modal</span>
+    </div>
+
+    <p>On completion, the app navigates programmatically to the Bills panel (index 2) and opens the Add Bill modal after a 300ms delay, dropping the user immediately into their first meaningful action. Returning users bypass onboarding entirely as a currency preference is already saved.</p>
+
+    <h3>Supported currencies</h3>
+    <p>GBP, USD, EUR, AUD, CAD, NZD, SEK, NOK, DKK, CHF, JPY, INR. Currency preference is stored locally via <code>loadCurrencyPreference</code> / <code>saveCurrencyPreference</code> and synced to cloud via the main data blob.</p>
+  </section>
+
+  <!-- 09 THEMING -->
+  <section id="theming">
+    <h2>09 — Theming &amp; UI system</h2>
+    <p class="section-sub">Design tokens, colour system, and component patterns</p>
+
+    <h3>Theme modes</h3>
+    <p>Tally supports light and dark mode, toggled via the sun/moon icon in the nav bar. Theme is persisted to localStorage and applied on cold start. The StatusBar is updated immediately on toggle.</p>
+
+    <h3>CSS custom properties (dark mode)</h3>
+    <div class="code">
+<span class="key">--bg-primary</span>:    <span class="val">#0a0e27</span>;    <span class="comment">/* Main background */</span>
+<span class="key">--bg-secondary</span>:  <span class="val">#0d1230</span>;    <span class="comment">/* Card background */</span>
+<span class="key">--bg-card</span>:       <span class="val">#111827</span>;    <span class="comment">/* Elevated card */</span>
+<span class="key">--accent-primary</span>: <span class="val">#00d4ff</span>;   <span class="comment">/* Cyan accent */</span>
+<span class="key">--success</span>:       <span class="val">#10b981</span>;    <span class="comment">/* Green */</span>
+<span class="key">--text-primary</span>:  <span class="val">#e2e8f0</span>;    <span class="comment">/* Primary text */</span>
+<span class="key">--text-secondary</span>: <span class="val">rgba(255,255,255,0.6)</span>;
+<span class="key">--text-muted</span>:    <span class="val">rgba(255,255,255,0.35)</span>;
+<span class="key">--border</span>:        <span class="val">rgba(255,255,255,0.08)</span>;
+<span class="key">--glass</span>:         <span class="val">rgba(255,255,255,0.03)</span>;
+    </div>
+
+    <h3>Typography</h3>
+    <p>Display headings use <code>font-display</code> (Playfair Display, serif) for the Tally wordmark and panel headers. Body text uses the system font stack. Monospaced values (currency amounts) use JetBrains Mono for precision. Font sizes follow a scale: 11px (micro), 12px (caption), 13px (secondary), 14px (body), 15px (label), 17px (title), 22px (heading), 28px+ (display).</p>
+
+    <h3>Toast notifications</h3>
+    <p>In-app feedback uses a custom Toast system (ToastProvider + useToast hook). Toast types: <code>success</code> (green), <code>error</code> (red), <code>warning</code> (amber), <code>info</code> (cyan). Toasts auto-dismiss after 3 seconds and stack vertically at the bottom of the screen.</p>
+
+    <h3>Icon system</h3>
+    <p>All icons are custom SVG components in <code>Icons.jsx</code>. This avoids any icon library dependency and ensures full control over size, colour, and stroke weight. Icons include: TallyWordmark, PieChart, TrendingUp/Down, Calendar, Coins, Plus, Calculator, and 20+ category icons.</p>
+  </section>
+
+  <!-- 10 BUILD -->
+  <section id="build">
+    <h2>10 — Build &amp; deployment</h2>
+    <p class="section-sub">How to build, test and distribute Tally</p>
+
+    <h3>Development</h3>
+    <div class="code">
+<span class="comment"># Start Vite dev server</span>
+npm run dev
+
+<span class="comment"># Build web assets</span>
+npm run build
+
+<span class="comment"># Sync to Android and open Android Studio</span>
+npx cap sync android && npx cap open android
+
+<span class="comment"># Sync to iOS and open Xcode</span>
+npx cap sync ios && npx cap open ios
+    </div>
+
+    <h3>Android release build</h3>
+    <div class="code">
+<span class="comment"># Build signed AAB for Play Store</span>
+cd ~/Projects/tally-app && npm run build && npx cap sync android
+cd android && ./gradlew clean bundleRelease \
+  -Pandroid.injected.signing.store.file=$HOME/tally-release.keystore \
+  -Pandroid.injected.signing.store.password=PASSWORD \
+  -Pandroid.injected.signing.key.alias=tally \
+  -Pandroid.injected.signing.key.password=PASSWORD
+
+<span class="comment"># Output: android/app/build/outputs/bundle/release/app-release.aab</span>
+    </div>
+
+    <h3>iOS release build</h3>
+    <p>In Xcode: select <code>Product → Archive</code>. In the Organizer, click <code>Distribute App → TestFlight Internal Only → Distribute</code>. Requires an active Apple Developer Program membership ($99/year).</p>
+
+    <h3>Distribution</h3>
+    <table class="spec-table">
+      <thead><tr><th>Platform</th><th>Method</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Android</td><td>Google Play Console — Internal Testing track</td><td><span class="badge badge-amber">Pending identity verification</span></td></tr>
+        <tr><td>iOS</td><td>TestFlight via App Store Connect</td><td><span class="badge badge-amber">Pending Apple Developer activation</span></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Key files and paths</h3>
+    <table class="spec-table">
+      <thead><tr><th>Path</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>src/App.jsx</td><td>Root component — all state, handlers, and layout</td></tr>
+        <tr><td>src/components/</td><td>All UI panel and modal components</td></tr>
+        <tr><td>src/utils/</td><td>Supabase, haptics, notifications, currency, theme helpers</td></tr>
+        <tr><td>src/hooks/useSwipe.js</td><td>Touch gesture and panel navigation hook</td></tr>
+        <tr><td>src/styles/index.css</td><td>Global CSS, theme variables, component base styles</td></tr>
+        <tr><td>capacitor.config.json</td><td>Capacitor configuration for both platforms</td></tr>
+        <tr><td>android/variables.gradle</td><td>SDK versions, dependency versions</td></tr>
+        <tr><td>android/app/build.gradle</td><td>App ID, version code, signing config</td></tr>
+        <tr><td>ios/App/App/AppDelegate.swift</td><td>iOS-specific WebView configuration</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 11 ROADMAP -->
+  <section id="roadmap">
+    <h2>11 — Roadmap</h2>
+    <p class="section-sub">Planned features and future development</p>
+
+    <h3>TrueLayer Open Banking integration (5 phases)</h3>
+    <p>The highest-priority upcoming feature. TrueLayer connects Tally to the user's bank accounts via the UK Open Banking standard, enabling automatic bill detection, income recognition, real balance display, and smart spending insights.</p>
+
+    <div class="card-grid">
+      <div class="card-sm"><div class="card-label" style="color:#00d4ff">Phase 1</div><div class="card-value">Foundation — OAuth flow, token storage, transaction fetching, multi-bank support, disconnect option, sync toggle (2–3 sessions)</div></div>
+      <div class="card-sm"><div class="card-label" style="color:#10b981">Phase 2</div><div class="card-value">Bill detection — recurring payment algorithm, suggested bills UI, display name editing, auto-confirm on transaction match (2 sessions)</div></div>
+      <div class="card-sm"><div class="card-label" style="color:#f59e0b">Phase 3</div><div class="card-value">Income and balance — real bank balance on Overview, multi-account aggregation, income auto-detection (1 session)</div></div>
+      <div class="card-sm"><div class="card-label" style="color:#8b5cf6">Phase 4</div><div class="card-value">Smart insights — actual vs projected from real data, anomaly detection, category mapping, month-on-month (2 sessions)</div></div>
+      <div class="card-sm"><div class="card-label" style="color:#f43f5e">Phase 5</div><div class="card-value">Premium polish — freemium gate, subscription management, silent background sync, data export, re-auth flow (1–2 sessions)</div></div>
+    </div>
+
+    <h3>Monetisation model</h3>
+    <p>Free tier: full manual tracking — all 5 panels, cloud sync, notifications, take-home calculator. Premium tier (planned £2.99–£4.99/month): TrueLayer bank connection, auto bill detection, real balances, smart insights, anomaly detection. 14-day free trial for new premium users.</p>
+
+    <h3>Other planned features</h3>
+    <div class="card-grid">
+      <div class="card-sm"><div class="card-label">In-app feedback</div><div class="card-value">Feedback button in Settings opening email or in-app form, replacing Discord-only feedback channel</div></div>
+      <div class="card-sm"><div class="card-label">Widgets</div><div class="card-value">iOS and Android home screen widgets showing balance remaining and upcoming bills</div></div>
+      <div class="card-sm"><div class="card-label">CSV export</div><div class="card-value">Export all bill, debt and savings data as CSV for use in spreadsheets</div></div>
+      <div class="card-sm"><div class="card-label">International expansion</div><div class="card-value">TrueLayer supports EU and Australia — expand Open Banking features beyond the UK</div></div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="footer-logo">Tally</div>
+  <p>Technical Specification v2.0 — Matt Owen — April 2026</p>
+  <p style="margin-top:6px">Built with React 18 + Capacitor 5 + Supabase</p>
+</footer>
+
+<script>
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    document.getElementById('nav-links').classList.remove('open');
+  });
+});
+</script>
+</body>
+</html>
